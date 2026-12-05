@@ -285,6 +285,7 @@
       <button class="linkbtn" id="backLocal">← Back</button>
       <h2 style="margin-top:4px">How many players?</h2>
       <div class="count" id="count"></div>
+      <div id="sidesPick"></div>
       <div class="note" id="countNote" style="min-height:0"></div>
       <div id="seats"></div>
       <button id="startBtn" class="big" style="margin-top:6px">Start game</button>
@@ -323,6 +324,7 @@
     <div style="font-size:14px;margin-top:12px;font-weight:800">Players</div>
     <div id="lbSeats"></div>
     <div id="lbReqs"></div>
+    <div id="lbSides"></div>
     <div class="note" id="lbNote"></div>
     <div class="vrow vcRow" style="display:none"><button class="vMic"></button><button class="vSpk"></button></div>
     <div class="note vmsg"></div>
@@ -409,6 +411,27 @@ const PLAYER_NOTE={
 const TURN_MS=20000;   // the 20-second rule: if you don't flip a tile in time, the next player goes. 3 idle turns in a row and you are out
 /* MODE: 'local' = one shared screen, 'host' = runs an online game, 'guest' = plays (or watches) on its own phone */
 let MODE='local', nPlayers=2, G=null, busy=false, sentFlip=false, lastSeat=null;
+const sideChoice={1:4,2:2};   // sides each player must finish: solo 1 to 4, two players 1 or 2
+function sideNote(n){
+  const s=sideChoice[n];
+  if(n===1)return `Solo: fill ${s===4?'all four sides':s===1?'one side':s+' sides'} (${s*5} feelings), clockwise from your corner.`;
+  if(n===2)return s===1?'Two players sit opposite. Each fills just their own side (5 feelings): a quicker game.':'Two players sit opposite. Each fills two sides (10 feelings): own side, then the next one clockwise.';
+  return PLAYER_NOTE[n];
+}
+// the "how many sides" buttons, used on the setup screen and in the online lobby
+function sidesPicker(box,n,onPick){
+  box.innerHTML='';
+  if(n>2)return;   // with 3 or 4 players everyone has just their own side
+  const label=document.createElement('div');label.className='small';label.style.cssText='font-weight:800;margin-top:10px';
+  label.textContent=n===2?'Sides to finish (each player)':'Sides to finish';
+  const row=document.createElement('div');row.className='count';row.style.marginTop='4px';
+  (n===1?[1,2,3,4]:[1,2]).forEach(v=>{
+    const b=document.createElement('button');b.textContent=v===1?'1 side':v+' sides';
+    b.className=sideChoice[n]===v?'sel':'ghost';b.style.cssText='font-size:14px;padding:9px 4px';
+    b.onclick=()=>{sideChoice[n]=v;onPick()};row.appendChild(b);
+  });
+  box.append(label,row);
+}
 let colourMode='auto', names=['','','',''], colours=[];
 // watch = people waiting or watching (host side); seen = when each guest last checked in
 const NET={peer:null,conns:{},hostConn:null,myCol:null,code:null,seatIdx:-1,watch:{},seen:{},watching:false,asked:false,room:{chat:false,voice:true},muted:{}};
@@ -510,7 +533,8 @@ function drawSetup(){
     const b=document.createElement('button');b.textContent=n;b.className=n===nPlayers?'sel':'ghost';
     b.onclick=()=>{nPlayers=n;autoColours();drawSetup()};$('count').appendChild(b);
   });
-  $('countNote').textContent=PLAYER_NOTE[nPlayers];
+  sidesPicker($('sidesPick'),nPlayers,drawSetup);
+  $('countNote').textContent=sideNote(nPlayers);
   $('modeToggle').textContent=colourMode==='auto'?'Choose colours myself':'Give me random colours';
   const box=$('seats');box.innerHTML='';
   for(let i=0;i<nPlayers;i++){
@@ -550,7 +574,7 @@ function newGame(seatInfo){
     const si=SIDES.findIndex(x=>x.owner===s.col);
     const sides=[SIDES[si]];
     if(nP<=2){
-      for(let k=1;k<4;k++){
+      for(let k=1;k<4&&sides.length<sideChoice[nP];k++){   // stop at the number of sides the players chose
         const nx=SIDES[(si+k)%4];
         if(seats.includes(nx.owner))break;
         sides.push(nx);
@@ -720,7 +744,7 @@ function afterMiss(){
 function win(p,lastStanding){
   G.phase='won';busy=false;G.tEnd=Date.now();
   const solo=G.players.length===1;
-  G.winner={title:solo?`${p.name} finished!`:`${p.name} wins!`,text:solo?`All four sides in ${fmtTime(G.tEnd-(G.t0||G.tEnd))}`:lastStanding?'Last player standing!':p.path.length>5?'Two sides complete first.':'Their side is complete first.'};
+  G.winner={title:solo?`${p.name} finished!`:`${p.name} wins!`,text:solo?`${p.path.length===20?'All four sides':p.path.length===5?'One side':p.path.length/5+' sides'} in ${fmtTime(G.tEnd-(G.t0||G.tEnd))}`:lastStanding?'Last player standing!':p.path.length>5?'Two sides complete first.':'Their side is complete first.'};
   fx('sfx','win');fx('confetti');fx('speak',p.name+' wins!');
   update();
 }
@@ -770,7 +794,7 @@ function update(){
     $('winTitle').textContent=G.winner.title;$('winText').textContent=G.winner.text;
     const soloShare=G.players.length===1&&MODE==='local';
     $('shareBox').style.display=soloShare?'block':'none';
-    if(soloShare&&!G.cardDrawn){G.cardDrawn=true;drawShareCard(G.tEnd-(G.t0||G.tEnd),G.players[0].name)}
+    if(soloShare&&!G.cardDrawn){G.cardDrawn=true;drawShareCard(G.tEnd-(G.t0||G.tEnd),G.players[0].name,G.players[0].path.length)}
     $('againBtn').style.display=MODE==='guest'?'none':'block';
     $('winWait').style.display=MODE==='guest'?'block':'none';
     $('winner').classList.remove('hide');
@@ -849,7 +873,7 @@ function broadcastLobby(){
   LB.seats.forEach((s,idx)=>{   // only people with a seat get the lobby; watchers keep watching
     if(s.id==='host')return;
     const c=NET.conns[s.id];
-    try{if(c&&c.open)c.send({t:'lobby',code:NET.code,seats,you:idx})}catch(e){}
+    try{if(c&&c.open)c.send({t:'lobby',code:NET.code,seats,you:idx,sides:sideChoice[2]})}catch(e){}
   });
   pushVoice();
 }
@@ -1099,6 +1123,7 @@ function onGuestGets(m){
   else if(m.t==='lobby'){
     NET.watching=false;drawWatch();
     LB.seats=m.seats;NET.seatIdx=m.you;NET.code=m.code;
+    if(m.sides)sideChoice[2]=m.sides;
     if(G)G.dead=true;
     $('setup').classList.add('hide');$('winner').classList.add('hide');showLobby();
   }
@@ -1279,7 +1304,10 @@ function drawLobby(){
   $('lbHostBtns').style.display=host?'block':'none';
   $('lbGuestMsg').style.display=host?'none':'block';
   $('lbStart').disabled=LB.seats.length<2;
-  $('lbNote').textContent=LB.seats.length===2?'Two players sit opposite each other, so picking a colour moves your friend to the opposite one.':'Tap a colour dot on your own row to change your colour.';
+  // with two players the host chooses 1 or 2 sides each; the other player just sees the choice
+  const two=LB.seats.length===2;
+  sidesPicker($('lbSides'),two&&host?2:99,()=>{broadcastLobby();drawLobby()});
+  $('lbNote').textContent=two?(host?sideNote(2):'The host chose '+(sideChoice[2]===1?'1 side':'2 sides')+' each.')+' You sit opposite each other.':'Tap a colour dot on your own row to change your colour.';
 }
 const inviteUrl=()=>location.origin+location.pathname+'?room='+NET.code;
 // copies for real, and only says "Copied" if it worked; otherwise selects the link so Ctrl+C works
@@ -1313,9 +1341,10 @@ const fmtTime=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+Strin
 const soloClock=()=>(G&&G.players.length===1)?fmtTime(G.t0?((G.tEnd||Date.now())-G.t0):0):'';
 const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
 let shareText='';
-async function drawShareCard(ms,name){
+async function drawShareCard(ms,name,feelings){
+  const sidesText=feelings===5?'1 side':feelings/5+' sides';   // times are only comparable for the same number of sides, so the card says it
   const t=fmtTime(ms),who=/^Player \d$/.test(name)?'I':name;
-  shareText=`${who==='I'?'I':name} finished all 20 feelings in Expresso in ${t}! Can you beat my time? ${PROMO_URL}`;
+  shareText=`${who==='I'?'I':name} finished ${sidesText} (${feelings} feelings) in Expresso in ${t}! Can you beat my time? ${PROMO_URL}`;
   const cv=$('shareCv'),x=cv.getContext('2d'),W=1080;
   x.fillStyle='#fff7e6';x.fillRect(0,0,W,W);
   const faces=[['braids','#22A8E1'],['bun','#FFC21F'],['curly','#3BB54A'],['glasses','#ED1C24']];
@@ -1332,7 +1361,7 @@ async function drawShareCard(ms,name){
   line('FLIP. MATCH. MOVE.',465,38,'#22A8E1');
   line(who==='I'?'I finished!':name+' finished!',570,70,'#22303c');
   big(t,800,250,'#3BB54A','#1d6b27');
-  line('All 20 feelings found and matched',880,42,'#22303c',700);
+  line(`${sidesText} · ${feelings} feelings found and matched`,880,42,'#22303c',700);
   line('Can you beat my time?',950,54,'#ED1C24',900);
   line('games.counseld.in',1022,44,'#22303c');
 }
