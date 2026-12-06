@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.counseld.games.expresso",
+    "sha256_cert_fingerprints": ["BA:F6:7F:02:C3:43:B5:A8:6A:4D:E3:02:FA:10:0D:ED:A3:DB:82:08:87:AE:F9:2E:41:E9:19:D8:52:D1:3B:09"]
+  }
+}]
