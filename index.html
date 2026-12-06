@@ -141,6 +141,7 @@
   .tring.urgent{animation:tick .45s ease-in-out infinite alternate}
   @keyframes tick{to{transform:scale(1.09)}}
   #tsec{margin-left:auto;font-weight:900;font-size:22px;min-width:34px;text-align:right}
+  .app-mode .vcRow,.app-mode .vmsg,.app-mode #hostCtl,.app-mode #chatWrap,.app-mode #lbHostBtns .tgls{display:none!important}
   .hctl{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 12px;font-size:14px;background:#f4eedd;color:var(--ink);box-shadow:none;border:2px solid #e7dcc3}
   .hctl b{font-size:12px;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:#cfc6ad;color:#fff}
   .hctl.on{border-color:#3BB54A;background:#eef9ef}
@@ -388,6 +389,16 @@
 </div>
 
 <script>
+/* The Google Play app shows this same site inside a thin app shell. In the app, voice chat and text chat are removed
+   (they are the features Google's children's rules care about). The app is recognised by how Android opens it. */
+const APP_MODE=(()=>{
+  try{
+    if(/[?&]app=1\b/.test(location.search)||document.referrer.startsWith('android-app://in.counseld.games.expresso')||sessionStorage.getItem('exp-app')==='1'){
+      sessionStorage.setItem('exp-app','1');document.documentElement.classList.add('app-mode');return true;
+    }
+  }catch(e){}
+  return false;
+})();
 const COL={blue:'#22A8E1',yellow:'#FFC21F',red:'#ED1C24',green:'#3BB54A',purple:'#9E4599'};
 const EMO_COL={happy:'yellow',angry:'red',scared:'purple',disgust:'green',sad:'blue'};
 const EMO_NAME={happy:'Happy',angry:'Angry',scared:'Scared',disgust:'Disgust',sad:'Sad'};
@@ -951,7 +962,7 @@ function pushRoom(){   // host: tell everyone the room rules, and each person wh
   applyRoom();
 }
 function pushVoice(){   // host: everyone connected, players and watchers alike, joins the same voice group
-  if(MODE!=='host'||!NET.peer||!NET.peer.id)return;
+  if(APP_MODE||MODE!=='host'||!NET.peer||!NET.peer.id)return;
   const ids=[NET.peer.id,...Object.keys(NET.conns)];
   sendAll({t:'voice',ids});connectVoice(ids);
 }
@@ -985,7 +996,7 @@ function showChat(msg){
   drawChat();
 }
 function drawChat(){
-  const on=MODE!=='local'&&RM.chat;
+  const on=!APP_MODE&&MODE!=='local'&&RM.chat;
   $('chatWrap').style.display=on?'block':'none';
   if(!on)return;
   $('chatBtn').textContent='💬 Chat'+(chatUnread?` (${chatUnread} new)`:'');
@@ -1177,6 +1188,7 @@ function silentStream(){
 const outStream=()=>V.micOn&&V.micStream?V.micStream:silentStream();
 const seatPid=s=>s.pid||(s.id==='host'&&NET.peer?NET.peer.id:s.id);
 function connectVoice(ids){
+  if(APP_MODE)return;   // the app has no voice chat
   if(ids)V.ids=ids;
   if(!NET.peer||!NET.peer.id)return;
   const me=NET.peer.id;
@@ -1187,6 +1199,7 @@ function connectVoice(ids){
   });
 }
 function onCall(call){
+  if(APP_MODE)return;   // never answer a voice call in the app
   const st=outStream();if(!st)return;
   call.answer(st);wireCall(call.peer,call);
 }
