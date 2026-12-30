@@ -1,8 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "in.modestminds.expresso",
-    "sha256_cert_fingerprints": ["BA:F6:7F:02:C3:43:B5:A8:6A:4D:E3:02:FA:10:0D:ED:A3:DB:82:08:87:AE:F9:2E:41:E9:19:D8:52:D1:3B:09"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.modestminds.expresso",
+      "sha256_cert_fingerprints": [
+        "BA:6D:1F:55:89:4C:2A:AD:CC:E8:4C:0A:EB:08:9B:E9:FD:B6:A7:D6:10:A6:8D:B5:DF:FF:9E:2C:AA:9A:7A:4E",
+        "BA:F6:7F:02:C3:43:B5:A8:6A:4D:E3:02:FA:10:0D:ED:A3:DB:82:08:87:AE:F9:2E:41:E9:19:D8:52:D1:3B:09"
+      ]
+    }
   }
-}]
+]
