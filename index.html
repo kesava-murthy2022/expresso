@@ -141,7 +141,7 @@
   .tring.urgent{animation:tick .45s ease-in-out infinite alternate}
   @keyframes tick{to{transform:scale(1.09)}}
   #tsec{margin-left:auto;font-weight:900;font-size:22px;min-width:34px;text-align:right}
-  .app-mode .vcRow,.app-mode .vmsg,.app-mode #hostCtl,.app-mode #chatWrap,.app-mode #lbHostBtns .tgls{display:none!important}
+  .app-mode #chatWrap{display:none!important}
   .hctl{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 12px;font-size:14px;background:#f4eedd;color:var(--ink);box-shadow:none;border:2px solid #e7dcc3}
   .hctl b{font-size:12px;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:#cfc6ad;color:#fff}
   .hctl.on{border-color:#3BB54A;background:#eef9ef}
@@ -389,8 +389,7 @@
 </div>
 
 <script>
-/* The Google Play app shows this same site inside a thin app shell. In the app, voice chat and text chat are removed
-   (they are the features Google's children's rules care about). The app is recognised by how Android opens it. */
+/* The Google Play app shows this same site inside a thin app shell. The app has voice chat but no text chat. The app is recognised by how Android opens it. */
 const APP_MODE=(()=>{
   try{
     if(/[?&]app=1\b/.test(location.search)||document.referrer.startsWith('android-app://in.modestminds.expresso')||sessionStorage.getItem('exp-app')==='1'){
@@ -399,6 +398,13 @@ const APP_MODE=(()=>{
   }catch(e){}
   return false;
 })();
+// Visitor counter (GoatCounter). Counts only on the live site, with no cookies; names and room codes are never sent.
+const Count={
+  on:/(^|\.)modestminds\.in$/.test(location.hostname)&&!navigator.webdriver,
+  send(o){if(this.on)new Image().src='https://montemansion.goatcounter.com/count?'+new URLSearchParams({...o,rnd:Date.now()})},
+  event(p,t){this.send({p,t,e:'true'})}
+};
+Count.send({p:'/expresso',t:'Expresso',r:document.referrer.split(/[?#]/)[0]});
 const COL={blue:'#22A8E1',yellow:'#FFC21F',red:'#ED1C24',green:'#3BB54A',purple:'#9E4599'};
 const EMO_COL={happy:'yellow',angry:'red',scared:'purple',disgust:'green',sad:'blue'};
 const EMO_NAME={happy:'Happy',angry:'Angry',scared:'Scared',disgust:'Disgust',sad:'Sad'};
@@ -577,6 +583,7 @@ const localSeatInfo=()=>colours.slice(0,nPlayers).map((c,i)=>({col:c,name:(names
 /* ---------- game start ---------- */
 function newGame(seatInfo){
   seatInfo=seatInfo||localSeatInfo();lastSeat=seatInfo;
+  Count.event('expresso-start','Expresso: game started');
   $('winner').classList.add('hide');
   const nP=seatInfo.length;
   const ordered=ALLC.filter(c=>seatInfo.some(s=>s.col===c)).map(c=>seatInfo.find(s=>s.col===c));
@@ -754,6 +761,7 @@ function afterMiss(){
 }
 function win(p,lastStanding){
   G.phase='won';busy=false;G.tEnd=Date.now();
+  Count.event('expresso-finish','Expresso: game finished');
   const solo=G.players.length===1;
   G.winner={title:solo?`${p.name} finished!`:`${p.name} wins!`,text:solo?`${p.path.length===20?'All four sides':p.path.length===5?'One side':p.path.length/5+' sides'} in ${fmtTime(G.tEnd-(G.t0||G.tEnd))}`:lastStanding?'Last player standing!':p.path.length>5?'Two sides complete first.':'Their side is complete first.'};
   fx('sfx','win');fx('confetti');fx('speak',p.name+' wins!');
@@ -962,7 +970,7 @@ function pushRoom(){   // host: tell everyone the room rules, and each person wh
   applyRoom();
 }
 function pushVoice(){   // host: everyone connected, players and watchers alike, joins the same voice group
-  if(APP_MODE||MODE!=='host'||!NET.peer||!NET.peer.id)return;
+  if(MODE!=='host'||!NET.peer||!NET.peer.id)return;
   const ids=[NET.peer.id,...Object.keys(NET.conns)];
   sendAll({t:'voice',ids});connectVoice(ids);
 }
@@ -1188,7 +1196,7 @@ function silentStream(){
 const outStream=()=>V.micOn&&V.micStream?V.micStream:silentStream();
 const seatPid=s=>s.pid||(s.id==='host'&&NET.peer?NET.peer.id:s.id);
 function connectVoice(ids){
-  if(APP_MODE)return;   // the app has no voice chat
+
   if(ids)V.ids=ids;
   if(!NET.peer||!NET.peer.id)return;
   const me=NET.peer.id;
@@ -1199,7 +1207,7 @@ function connectVoice(ids){
   });
 }
 function onCall(call){
-  if(APP_MODE)return;   // never answer a voice call in the app
+
   const st=outStream();if(!st)return;
   call.answer(st);wireCall(call.peer,call);
 }
