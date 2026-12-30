@@ -29,7 +29,7 @@
     <li><b>Names.</b> If you type a name, it is shown to the other players in your room. It is kept in memory while you play and is not saved on any server.</li>
     <li><b>Settings on your device.</b> Your choices for game sounds, spoken feelings and hints are saved on your own device so they are remembered. Clearing the app's storage removes them.</li>
     <li><b>Spoken feelings.</b> If you switch this on, your device's own text-to-speech voice says the feeling out loud. Nothing is recorded.</li>
-    <li><b>Microphone.</b> Online rooms have an optional voice chat. The microphone is off until you turn it on and allow it. Your voice goes straight to the other people in your room and is not recorded or stored. The camera is not used.</li>
+    <li><b>Microphone.</b> Online rooms have an optional voice chat. The microphone is off until you turn it on and allow it. Your voice goes straight to the other people in your room, or through a relay if the networks cannot connect directly, and we do not record or store it. The camera is not used.</li>
     <li><b>Solo result card.</b> The picture is made on your device. It is only shared if you choose to share or save it.</li>
   </ul>
 
@@ -41,9 +41,10 @@
   <ul>
     <li>the free <b>PeerJS</b> introduction service (peerjs.com), which helps two devices find each other;</li>
     <li>public connection-helper (STUN) servers run by <b>Google</b> and <b>Cloudflare</b>;</li>
+    <li>a relay (TURN) server run by <b>ExpressTURN</b>, which passes moves and voice when two networks cannot connect directly;</li>
     <li><b>unpkg.com</b>, which delivers the PeerJS code when you open online play.</li>
   </ul>
-  <p>The other players in your room can also see your IP address, because their device connects to yours. Moves are sent directly between the devices and do not pass through us. The game files are hosted on GitHub Pages, which may keep standard server logs.</p>
+  <p>The other players in your room can also see your IP address, because their device connects to yours. Moves and voice are sent directly between the devices, or encrypted through the relay, and do not pass through us. The game files are hosted on GitHub Pages, which may keep standard server logs.</p>
   <p>Only share a room code with people you know. The person who makes the room can remove anyone from it.</p>
 
   <h2>Children</h2>

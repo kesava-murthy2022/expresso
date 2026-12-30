@@ -840,9 +840,20 @@ function loadPeer(){
     document.head.appendChild(s);
   });
 }
+// The relay: a middle server that passes moves and voice between players whose networks block each other.
+// Fill in all three from your relay account. Everyone who opens the page can read them, so use a free plan with no card.
+// When you fill these in, name the relay service in privacy.html too.
+const RELAY={
+  address:'free.expressturn.com:3478',   // host and port, such as relay.example.com:3478
+  username:'000000002114117959',
+  password:'sf0ZJ5LtNlR7w3pHGzewDkB4jQA='
+};
+const RELAYS=RELAY.address&&RELAY.username&&RELAY.password?['udp','tcp'].map(way=>({
+  urls:`turn:${RELAY.address.trim().replace(/^turns?:/,'').replace(/\?.*$/,'')}?transport=${way}`,
+  username:RELAY.username.trim(),credential:RELAY.password.trim()})):[];
 function openPeer(id){
   return new Promise((res,rej)=>{
-    const cfg={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
+    const cfg={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},...RELAYS]}};
     const p=id?new Peer(id,cfg):new Peer(cfg);
     let open=false;
     p.on('open',()=>{open=true;res(p)});
