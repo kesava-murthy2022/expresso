@@ -393,7 +393,7 @@
    (they are the features Google's children's rules care about). The app is recognised by how Android opens it. */
 const APP_MODE=(()=>{
   try{
-    if(/[?&]app=1\b/.test(location.search)||document.referrer.startsWith('android-app://in.counseld.games.expresso')||sessionStorage.getItem('exp-app')==='1'){
+    if(/[?&]app=1\b/.test(location.search)||document.referrer.startsWith('android-app://in.modestminds.expresso')||sessionStorage.getItem('exp-app')==='1'){
       sessionStorage.setItem('exp-app','1');document.documentElement.classList.add('app-mode');return true;
     }
   }catch(e){}
@@ -1349,7 +1349,7 @@ function shareInvite(){
 }
 
 /* ---------- solo: stopwatch and a shareable result card ---------- */
-const PROMO_URL='https://games.counseld.in';
+const PROMO_URL='https://expresso.modestminds.in';
 const fmtTime=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const soloClock=()=>(G&&G.players.length===1)?fmtTime(G.t0?((G.tEnd||Date.now())-G.t0):0):'';
 const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
@@ -1376,7 +1376,7 @@ async function drawShareCard(ms,name,feelings){
   big(t,800,250,'#3BB54A','#1d6b27');
   line(`${sidesText} · ${feelings} feelings found and matched`,880,42,'#22303c',700);
   line('Can you beat my time?',950,54,'#ED1C24',900);
-  line('games.counseld.in',1022,44,'#22303c');
+  line('expresso.modestminds.in',1022,44,'#22303c');
 }
 const cardBlob=()=>new Promise(r=>$('shareCv').toBlob(r,'image/png'));
 async function copyTo(text,msgId,what){
