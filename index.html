@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expresso</title>
+<meta name="description" content="A feelings memory game: flip the faces, match the feeling, move ahead.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://expresso.modestminds.in/">
+<meta property="og:title" content="Expresso: Feelings Memory Game">
+<meta property="og:description" content="A feelings memory game: flip the faces, match the feeling, move ahead.">
+<meta property="og:image" content="https://expresso.modestminds.in/assets/link-preview.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#22A8E1">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -1372,11 +1381,12 @@ const PROMO_URL='https://expresso.modestminds.in';
 const fmtTime=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const soloClock=()=>(G&&G.players.length===1)?fmtTime(G.t0?((G.tEnd||Date.now())-G.t0):0):'';
 const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+const PLAY_URL='https://play.google.com/store/apps/details?id=in.modestminds.expresso';
 let shareText='';
 async function drawShareCard(ms,name,feelings){
   const sidesText=feelings===5?'1 side':feelings/5+' sides';   // times are only comparable for the same number of sides, so the card says it
   const t=fmtTime(ms),who=/^Player \d$/.test(name)?'I':name;
-  shareText=`${who==='I'?'I':name} finished ${sidesText} (${feelings} feelings) in Expresso in ${t}! Can you beat my time? ${PROMO_URL}`;
+  shareText=`${who==='I'?'I':name} finished ${sidesText} (${feelings} feelings) in Expresso in ${t}! Can you beat my time? ${PROMO_URL}\nAndroid app: ${PLAY_URL}`;
   const cv=$('shareCv'),x=cv.getContext('2d'),W=1080;
   x.fillStyle='#fff7e6';x.fillRect(0,0,W,W);
   const faces=[['braids','#22A8E1'],['bun','#FFC21F'],['curly','#3BB54A'],['glasses','#ED1C24']];
